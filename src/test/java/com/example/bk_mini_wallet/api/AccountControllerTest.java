@@ -5,6 +5,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.util.List;
 import java.util.Optional;
 
 import org.junit.jupiter.api.Test;
@@ -25,6 +26,32 @@ class AccountControllerTest {
 
 	@MockitoBean
 	private AccountRepository accountRepository;
+
+	@Test
+	void allAccountsAreReturnedInRepositoryOrder() throws Exception {
+		when(accountRepository.findAll()).thenReturn(List.of(
+				new Account("1000000002", "Jean", 20_000),
+				new Account("1000000001", "Aline", 5_000)));
+
+		mockMvc.perform(get("/accounts"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.length()").value(2))
+				.andExpect(jsonPath("$[0].accountNumber").value("1000000002"))
+				.andExpect(jsonPath("$[0].name").value("Jean"))
+				.andExpect(jsonPath("$[0].balance").value(20_000))
+				.andExpect(jsonPath("$[1].accountNumber").value("1000000001"))
+				.andExpect(jsonPath("$[1].name").value("Aline"))
+				.andExpect(jsonPath("$[1].balance").value(5_000));
+	}
+
+	@Test
+	void noAccountsReturnsAnEmptyList() throws Exception {
+		when(accountRepository.findAll()).thenReturn(List.of());
+
+		mockMvc.perform(get("/accounts"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.length()").value(0));
+	}
 
 	@Test
 	void knownAccountReturns200WithItsDetails() throws Exception {

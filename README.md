@@ -97,6 +97,25 @@ balances **after** the batch (the ones in the report above), not the ones in
 `accounts.csv`. Transfers sent to the API go through the same rules as the
 batch. State is in memory, so a restart resets everything.
 
+### GET /accounts
+
+Returns every account, in the order of `accounts.csv`.
+
+```
+curl -i http://localhost:8080/accounts
+```
+
+| Status | When | Body |
+|---|---|---|
+| 200 OK | Always | A JSON array; each item has `accountNumber`, `name`, `balance` |
+
+Example response (shortened to the first two of the ten accounts):
+
+```
+HTTP/1.1 200
+[{"accountNumber":"1000123401","name":"Aline Uwase","balance":259500},{"accountNumber":"1000123402","name":"Jean Bosco Habimana","balance":30000}]
+```
+
 ### GET /accounts/{id}
 
 Returns one account.

@@ -1,5 +1,7 @@
 package com.example.bk_mini_wallet.api;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 
 import org.springframework.web.bind.annotation.GetMapping;
@@ -18,6 +20,16 @@ public class AccountController {
 		this.accountRepository = accountRepository;
 	}
 
+	// Accounts come back in the order they were loaded from the file.
+	@GetMapping("/accounts")
+	public List<AccountResponse> getAllAccounts() {
+		List<AccountResponse> responses = new ArrayList<>();
+		for (Account account : accountRepository.findAll()) {
+			responses.add(toResponse(account));
+		}
+		return responses;
+	}
+
 	@GetMapping("/accounts/{id}")
 	public AccountResponse getAccount(@PathVariable("id") String id) {
 		Optional<Account> found = accountRepository.findByAccountNumber(id);
@@ -25,8 +37,10 @@ public class AccountController {
 			// ApiExceptionHandler turns this into a 404 with a JSON error body.
 			throw new AccountNotFoundException(id);
 		}
+		return toResponse(found.get());
+	}
 
-		Account account = found.get();
+	private AccountResponse toResponse(Account account) {
 		return new AccountResponse(account.getAccountNumber(), account.getName(), account.getBalance());
 	}
 

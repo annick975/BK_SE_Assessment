@@ -97,6 +97,26 @@ balances **after** the batch (the ones in the report above), not the ones in
 `accounts.csv`. Transfers sent to the API go through the same rules as the
 batch. State is in memory, so a restart resets everything.
 
+### Swagger page
+
+The API documents itself. With the application running, open:
+
+```
+http://localhost:8080/swagger-ui.html
+```
+
+The page lists every endpoint with its request fields, status codes and
+response shapes. To try one: open it, press **Try it out**, fill in or keep
+the example values, and press **Execute**. The response appears underneath.
+Requests sent from the page are real: a transfer made there changes the
+balances, exactly as one sent with `curl`.
+
+The same description is available as JSON at
+`http://localhost:8080/v3/api-docs`.
+
+The page is generated from the controllers by the `springdoc-openapi` library,
+which is the one dependency added beyond the Spring Boot starters.
+
 ### GET /accounts
 
 Returns every account, in the order of `accounts.csv`.
@@ -200,7 +220,7 @@ The data files are in `src/main/resources/data/`. The code is under
 | `service` | `TransferService` (all the rules), `FeePolicy`, `BatchProcessor`, `BatchReport` |
 | `repository` | `AccountRepository` and its in-memory implementation |
 | `io` | The two CSV loaders, `ReportPrinter`, and `BatchRunner`, which runs the batch at startup |
-| `api` | `AccountController`, `TransferController`, the request and response records, and `ApiExceptionHandler` |
+| `api` | `AccountController`, `TransferController`, the request and response records, `ApiExceptionHandler`, and `OpenApiConfig` (the Swagger page title) |
 
 ## Assumptions
 

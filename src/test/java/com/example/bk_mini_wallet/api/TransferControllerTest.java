@@ -65,4 +65,24 @@ class TransferControllerTest {
 				.andExpect(jsonPath("$.message").value("Amount must be greater than zero"));
 	}
 
+	@Test
+	void malformedJsonReturns400WithAnErrorMessage() throws Exception {
+		String body = "{\"fromAccount\": \"1000000001\", \"toAccount\": ";
+
+		mockMvc.perform(post("/transfers").contentType(MediaType.APPLICATION_JSON).content(body))
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.error").value("Request body is missing or is not valid JSON"));
+	}
+
+	@Test
+	void missingFieldReturns400NamingTheField() throws Exception {
+		String body = """
+				{"fromAccount": "1000000001", "toAccount": "1000000002"}
+				""";
+
+		mockMvc.perform(post("/transfers").contentType(MediaType.APPLICATION_JSON).content(body))
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.error").value("amount is required"));
+	}
+
 }

@@ -22,7 +22,11 @@ public class TransferService {
 	}
 
 	// The checks run in a fixed order and the first one that fails is the reason reported.
-	public TransferResult process(Transfer transfer) {
+	//
+	// synchronized: API requests arrive on several threads at once. Without it, two transfers
+	// could both read the same balance, both pass the balance check, and one update would
+	// overwrite the other. Only one thread at a time may check and change balances.
+	public synchronized TransferResult process(Transfer transfer) {
 		Optional<Account> sender = accountRepository.findByAccountNumber(transfer.fromAccount());
 		Optional<Account> receiver = accountRepository.findByAccountNumber(transfer.toAccount());
 		if (sender.isEmpty() || receiver.isEmpty()) {

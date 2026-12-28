@@ -14,9 +14,11 @@ import com.example.bk_mini_wallet.repository.AccountRepository;
 public class TransferService {
 
 	private final AccountRepository accountRepository;
+	private final FeePolicy feePolicy;
 
-	public TransferService(AccountRepository accountRepository) {
+	public TransferService(AccountRepository accountRepository, FeePolicy feePolicy) {
 		this.accountRepository = accountRepository;
+		this.feePolicy = feePolicy;
 	}
 
 	// The checks run in a fixed order and the first one that fails is the reason reported.
@@ -35,8 +37,22 @@ public class TransferService {
 			return TransferResult.rejected(transfer.id(), RejectionReason.SAME_ACCOUNT);
 		}
 
-		// Not finished: the fee, the balance check and the balance changes are not applied yet.
-		return TransferResult.accepted(transfer.id(), 0);
+		long fee = feePolicy.feeFor(transfer.amount());
+		long totalDebit = transfer.amount() + fee;
+		if (sender.get().getBalance() < totalDebit) {
+			return TransferResult.rejected(transfer.id(), RejectionReason.INSUFFICIENT_FUNDS);
+		}
+
+		applyTransfer(sender.get(), receiver.get(), transfer.amount(), totalDebit);
+		return TransferResult.accepted(transfer.id(), fee);
+	}
+
+	// The fee is taken from the sender only: the receiver gets the plain amount.
+	private void applyTransfer(Account sender, Account receiver, long amount, long totalDebit) {
+		sender.debit(totalDebit);
+		receiver.credit(amount);
+		accountRepository.save(sender);
+		accountRepository.save(receiver);
 	}
 
 }
